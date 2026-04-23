@@ -1,0 +1,216 @@
+kbd {
+  display: inline-block;
+  padding: 2px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-bottom-color: rgba(255, 255, 255, 0.06);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 11px;
+}
+
+canvas#game {
+  max-width: min(960px, calc(100vw - 32px));
+  max-height: calc(100vh - 180px);
+  width: 960px;
+  height: 540px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(7, 7, 11, 0.75), rgba(12, 16, 34, 0.65));
+  box-shadow:
+    0 18px 60px rgba(0, 0, 0, 0.6),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  text-align: center;
+  padding: 24px;
+  color: var(--text);
+  text-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+}
+
+.overlay .panel {
+  pointer-events: auto;
+  width: min(720px, 92%);
+  padding: 18px 18px 14px;
+  border-radius: 16px;
+  background: rgba(10, 12, 22, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 14px 50px rgba(0, 0, 0, 0.55);
+}
+
+.overlay .big {
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  font-size: 18px;
+}
+
+.overlay .sub {
+  margin-top: 10px;
+  font-size: 13px;
+  color: rgba(233, 236, 255, 0.86);
+  line-height: 1.45;
+}
+
+.overlay .row {
+  margin-top: 12px;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.overlay .menu-buttons {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+.overlay .btn {
+  pointer-events: auto;
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(233, 236, 255, 0.92);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  font-size: 12px;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 120ms ease, background 120ms ease, border-color 120ms ease;
+}
+
+.overlay .btn:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(101, 240, 255, 0.35);
+}
+
+.overlay .btn:active {
+  transform: translateY(0px);
+}
+
+.overlay .btn.primary {
+  border-color: rgba(101, 240, 255, 0.35);
+  background: rgba(101, 240, 255, 0.08);
+}
+
+.overlay .btn.danger {
+  border-color: rgba(255, 77, 77, 0.28);
+  background: rgba(255, 77, 77, 0.06);
+}
+
+.overlay .btn[aria-pressed="true"] {
+  border-color: rgba(125, 255, 107, 0.35);
+  background: rgba(125, 255, 107, 0.08);
+}
+
+.overlay .name-row {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.overlay .name-label {
+  color: rgba(233, 236, 255, 0.75);
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  font-size: 11px;
+}
+
+.overlay .name-input {
+  width: min(340px, 90%);
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(233, 236, 255, 0.95);
+  outline: none;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  font-size: 12px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.overlay .name-input:focus {
+  border-color: rgba(101, 240, 255, 0.45);
+  box-shadow: 0 0 0 3px rgba(101, 240, 255, 0.08);
+}
+
+.overlay .leaderboard-wrap {
+  margin-top: 14px;
+  max-height: 260px;
+  overflow: auto;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.overlay table.leaderboard {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.overlay table.leaderboard th,
+.overlay table.leaderboard td {
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 12px;
+}
+
+.overlay table.leaderboard th {
+  position: sticky;
+  top: 0;
+  background: rgba(10, 12, 22, 0.82);
+  backdrop-filter: blur(6px);
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  font-size: 11px;
+  color: rgba(233, 236, 255, 0.78);
+}
+
+.overlay table.leaderboard td:nth-child(1),
+.overlay table.leaderboard th:nth-child(1) {
+  width: 80px;
+  text-align: right;
+  color: rgba(233, 236, 255, 0.78);
+}
+
+.overlay table.leaderboard td:nth-child(2),
+.overlay table.leaderboard th:nth-child(2) {
+  text-align: left;
+}
+
+.overlay table.leaderboard td:nth-child(3),
+.overlay table.leaderboard th:nth-child(3) {
+  width: 140px;
+  text-align: right;
+}
+
+.overlay table.leaderboard tr.me td {
+  background: rgba(101, 240, 255, 0.1);
+}
+
+.overlay table.leaderboard td:nth-child(4),
+.overlay table.leaderboard th:nth-child(4) {
+  width: 80px;
+  text-align: right;
+  color: rgba(125, 255, 107, 0.85);
+}
