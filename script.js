@@ -2363,15 +2363,15 @@ updateOverlay(leaderboardOverride = null) {
       ctx.fillStyle = COLORS.uiDim;
       ctx.fillText(`WAVE ${this.waveIndex}/${this.sectorWaves}`, 14, 30);
 
-      // HP bar
+      // HP bar (slimmer, less intrusive)
       const hpT = clamp(this.player.hp / this.player.hpMax, 0, 1);
       const hpX = 14;
-      const hpY = this.h - 18;
-      const hpW = 260;
-      const hpH = 8;
+      const hpY = this.h - 16;
+      const hpW = 220;
+      const hpH = 7;
       const hpLayers = Math.max(1, this.player.lives + 1);
       for (let i = hpLayers - 1; i >= 0; i--) {
-        const layerY = hpY - i * 4;
+        const layerY = hpY - i * 3.5;
         const isActiveLayer = i === 0;
         ctx.fillStyle = "rgba(0,0,0,0.45)";
         ctx.fillRect(hpX, layerY, hpW, hpH);
@@ -2379,91 +2379,127 @@ updateOverlay(leaderboardOverride = null) {
         ctx.fillRect(hpX, layerY, hpW * (isActiveLayer ? hpT : 1), hpH);
       }
       ctx.fillStyle = "rgba(233,236,255,0.88)";
-      ctx.font = "700 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
-      ctx.fillText(`LIVES x${hpLayers}`, hpX + hpW + 10, hpY - (hpLayers - 1) * 2 - 2);
+      ctx.font = "700 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+      ctx.fillText(`LIVES x${hpLayers}`, hpX + hpW + 10, hpY - (hpLayers - 1) * 1.5 - 2);
 
-      // Mana bar
+      // Mana bar (slimmer)
       const mT = clamp(this.mana.value / this.mana.max, 0, 1);
-      const mX = this.w - 14 - 260;
-      const mY = this.h - 18;
-      const mW = 260;
+      const mW = 220;
+      const mX = this.w - 14 - mW;
+      const mY = this.h - 16;
       ctx.fillStyle = "rgba(0,0,0,0.45)";
-      ctx.fillRect(mX, mY, mW, 8);
+      ctx.fillRect(mX, mY, mW, 7);
       ctx.fillStyle = COLORS.mana;
-      ctx.fillRect(mX, mY, mW * mT, 8);
+      ctx.fillRect(mX, mY, mW * mT, 7);
       ctx.fillStyle = "rgba(233,236,255,0.88)";
-      ctx.fillText(`MANA`, mX - 56, mY - 2);
+      ctx.fillText(`MANA`, mX - 48, mY - 2);
 
-      // Skill HUD (bottom center)
+      // Skill HUD (spacious "dock" above bottom bars)
       const info = this.skillManager.hudInfo();
-        const keys = ["dash", "q", "e", "r"];
-        const labels = {
-          dash: "DASH",
-          q: "ION",
-          e: "BURST",
-          r: "NOVA",
-        };
-      const start = this.w / 2 - 150;
-      const y = this.h - 44;
+      const keys = ["dash", "q", "e", "r"];
+      const labels = { dash: "DASH", q: "ION", e: "BURST", r: "NOVA" };
+      const boxW = 110;
+      const boxH = 38;
+      const gap = 26;
+      const totalW = keys.length * boxW + (keys.length - 1) * gap;
+      const start = this.w / 2 - totalW / 2;
+      const y = this.h - 104;
+
+      // Dock backdrop to visually separate skills from bars
+      ctx.save();
+      const dockPadX = 18;
+      const dockPadY = 14;
+      const dockX = start - dockPadX;
+      const dockY = y - dockPadY;
+      const dockW = totalW + dockPadX * 2;
+      const dockH = boxH + dockPadY * 2;
+      const dockGrad = ctx.createLinearGradient(0, dockY, 0, dockY + dockH);
+      dockGrad.addColorStop(0, "rgba(10,12,22,0.18)");
+      dockGrad.addColorStop(1, "rgba(10,12,22,0.45)");
+      ctx.fillStyle = dockGrad;
+      ctx.strokeStyle = "rgba(255,255,255,0.10)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(dockX, dockY, dockW, dockH, 16);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
       for (let i = 0; i < keys.length; i++) {
         const k = keys[i];
-        const x = start + i * 78;
-        const box = { x: x, y: y, w: 70, h: 28 };
+        const x = start + i * (boxW + gap);
+        const box = { x, y, w: boxW, h: boxH };
         const ready = info[k].ready;
         const cd = info[k].cd;
         const isUlt = k === "r";
         ctx.save();
-        ctx.fillStyle = ready ? "rgba(233,236,255,0.12)" : "rgba(233,236,255,0.06)";
+        ctx.shadowColor = "rgba(0,0,0,0.45)";
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetY = 3;
+        ctx.fillStyle = ready ? "rgba(233,236,255,0.14)" : "rgba(233,236,255,0.07)";
         ctx.strokeStyle = ready ? "rgba(101,240,255,0.65)" : "rgba(233,236,255,0.18)";
         ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.roundRect(box.x, box.y, box.w, box.h, 10);
+        ctx.roundRect(box.x, box.y, box.w, box.h, 12);
         ctx.fill();
         ctx.stroke();
 
-        ctx.fillStyle = ready ? "rgba(233,236,255,0.95)" : "rgba(233,236,255,0.65)";
-        ctx.font = "800 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+        // Top-left hotkey (small)
+        ctx.fillStyle = ready ? "rgba(233,236,255,0.88)" : "rgba(233,236,255,0.55)";
+        ctx.font = "900 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
         ctx.textAlign = "left";
         ctx.textBaseline = "top";
-          const hotkey = k === "dash" ? "SHIFT" : k.toUpperCase();
-          ctx.fillText(hotkey, box.x + 8, box.y + 6);
-        ctx.textAlign = "right";
-        ctx.fillText(labels[k], box.x + box.w - 8, box.y + 6);
+        const hotkey = k === "dash" ? "SHIFT" : k.toUpperCase();
+        ctx.fillText(hotkey, box.x + 12, box.y + 7);
+
+        // Center label (bigger, clear)
+        ctx.fillStyle = ready ? "rgba(233,236,255,0.95)" : "rgba(233,236,255,0.62)";
+        ctx.font = "950 13.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(labels[k], box.x + box.w / 2, box.y + box.h / 2 + 2);
 
         // cost / cooldown
         ctx.textAlign = "left";
         ctx.textBaseline = "bottom";
         ctx.fillStyle = ready ? (isUlt ? "rgba(199,125,255,0.95)" : "rgba(101,240,255,0.92)") : "rgba(233,236,255,0.55)";
         const footer = cd > 0 ? `CD ${cd.toFixed(1)}` : isUlt ? "FULL" : `${info[k].cost}`;
-        ctx.fillText(footer, box.x + 8, box.y + box.h - 5);
+        ctx.font = "900 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+        ctx.fillText(footer, box.x + 12, box.y + box.h - 7);
         ctx.restore();
       }
 
-      // Status effects timers
-      let sx = 14;
-      let sy = this.h - 64;
-      ctx.textAlign = "left";
-      ctx.textBaseline = "bottom";
-      ctx.font = "700 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
-      if (this.player.shield > 0) {
-        ctx.fillStyle = "rgba(101,240,255,0.92)";
-        ctx.fillText(`SHIELD ${this.player.shield.toFixed(1)}s`, sx, sy);
-        sy -= 16;
-      }
-      if (this.player.rapidFireTimer > 0) {
-        ctx.fillStyle = "rgba(125,255,107,0.92)";
-        ctx.fillText(`RAPID ${this.player.rapidFireTimer.toFixed(1)}s`, sx, sy);
-        sy -= 16;
-      }
-      if (this.player.doubleShotTimer > 0) {
-        ctx.fillStyle = "rgba(255,209,102,0.92)";
-        ctx.fillText(`DOUBLE ${this.player.doubleShotTimer.toFixed(1)}s`, sx, sy);
-        sy -= 16;
-      }
-      if (this.player.speedBoostTimer > 0) {
-        ctx.fillStyle = "rgba(255,79,216,0.92)";
-        ctx.fillText(`SPEED ${this.player.speedBoostTimer.toFixed(1)}s`, sx, sy);
-        sy -= 16;
+      // Status effects (compact chips, centered above skills)
+      const chips = [];
+      if (this.player.shield > 0) chips.push({ label: `SHIELD ${this.player.shield.toFixed(1)}s`, color: "rgba(101,240,255,0.92)" });
+      if (this.player.rapidFireTimer > 0) chips.push({ label: `RAPID ${this.player.rapidFireTimer.toFixed(1)}s`, color: "rgba(125,255,107,0.92)" });
+      if (this.player.doubleShotTimer > 0) chips.push({ label: `DOUBLE ${this.player.doubleShotTimer.toFixed(1)}s`, color: "rgba(255,209,102,0.92)" });
+      if (this.player.speedBoostTimer > 0) chips.push({ label: `SPEED ${this.player.speedBoostTimer.toFixed(1)}s`, color: "rgba(255,79,216,0.92)" });
+
+      if (chips.length > 0) {
+        ctx.font = "800 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+        const padX = 8;
+        const chipH = 18;
+        const chipGap = 8;
+        const widths = chips.map((c) => Math.ceil(ctx.measureText(c.label).width) + padX * 2);
+        const total = widths.reduce((a, b) => a + b, 0) + chipGap * (chips.length - 1);
+        let cx = this.w / 2 - total / 2;
+        const cy = this.h - 80;
+        for (let i = 0; i < chips.length; i++) {
+          const w = widths[i];
+          ctx.fillStyle = "rgba(0,0,0,0.35)";
+          ctx.strokeStyle = "rgba(255,255,255,0.10)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(cx, cy, w, chipH, 10);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = chips[i].color;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(chips[i].label, cx + w / 2, cy + chipH / 2 + 0.5);
+          cx += w + chipGap;
+        }
       }
 
       ctx.restore();
